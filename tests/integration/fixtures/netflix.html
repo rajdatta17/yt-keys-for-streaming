@@ -1,0 +1,60 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>YT Keys fixture - Netflix-like page</title>
+  <script src="/virtual-video.js"></script>
+</head>
+<body>
+  <div class="watch-video">
+    <video id="v" style="width:960px;height:540px;background:#000"></video>
+  </div>
+  <script>
+    var vstate = installVirtualVideo(document.getElementById("v"), 100);
+    window.__vstate = vstate;
+
+    // Mock of Netflix's page-world player API, mirroring its state onto
+    // the virtual video element exactly the way the real Cadmium player
+    // keeps its <video> element in sync. The extension's real bridge
+    // script discovers this through window.netflix, as on the real site.
+    var trackOff = { id: "none", label: "Off", isNone: true };
+    var trackEn = { id: "en", label: "English" };
+    var nf = { track: trackOff, calls: [] };
+    var player = {
+      seek: function (ms) { nf.calls.push(["seek", ms]); vstate.t = ms / 1000; },
+      play: function () { nf.calls.push(["play"]); vstate.paused = false; },
+      pause: function () { nf.calls.push(["pause"]); vstate.paused = true; },
+      isPaused: function () { return vstate.paused; },
+      isMuted: function () { return vstate.muted; },
+      setMuted: function (m) { nf.calls.push(["setMuted", m]); vstate.muted = !!m; },
+      getVolume: function () { return vstate.vol; },
+      setVolume: function (v) { nf.calls.push(["setVolume", v]); vstate.vol = v; },
+      getPlaybackRate: function () { return vstate.rate; },
+      setPlaybackRate: function (r) { nf.calls.push(["setPlaybackRate", r]); vstate.rate = r; },
+      getDuration: function () { return vstate.dur * 1000; },
+      getCurrentTime: function () { return vstate.t * 1000; },
+      getTimedTextTrack: function () { return nf.track; },
+      getTimedTextTrackList: function () { return [trackOff, trackEn]; },
+      setTimedTextTrack: function (tr) { nf.calls.push(["setTimedTextTrack", tr && tr.id]); nf.track = tr; }
+    };
+    window.netflix = {
+      appContext: {
+        state: {
+          playerApp: {
+            getAPI: function () {
+              return {
+                videoPlayer: {
+                  getAllPlayerSessionIds: function () { return ["session-1"]; },
+                  getVideoPlayerBySessionId: function () { return player; }
+                }
+              };
+            }
+          }
+        }
+      }
+    };
+    window.__nf = nf;
+    window.__fixtureReady = true;
+  </script>
+</body>
+</html>

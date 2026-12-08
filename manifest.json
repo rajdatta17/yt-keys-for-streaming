@@ -1,0 +1,68 @@
+{
+  "action": {
+    "default_icon": {
+      "48": "icons/icon-48.png",
+      "96": "icons/icon-96.png"
+    },
+    "default_title": "YT Keys for Streaming - active on Netflix and Prime Video watch pages"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "yt-keys-for-streaming@rajdatta17",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "content_scripts": [
+    {
+      "all_frames": false,
+      "js": [
+        "src/shared.js",
+        "src/netflix.js"
+      ],
+      "matches": [
+        "*://*.netflix.com/*"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "all_frames": false,
+      "js": [
+        "src/shared.js",
+        "src/prime.js"
+      ],
+      "matches": [
+        "*://*.amazon.com/*",
+        "*://*.amazon.co.uk/*",
+        "*://*.amazon.ca/*",
+        "*://*.amazon.in/*",
+        "*://*.amazon.de/*",
+        "*://*.amazon.com.au/*",
+        "*://*.primevideo.com/*"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "description": "YouTube-style keyboard shortcuts (j, k, l, f, m, c, 0-9 and more) for Netflix and Prime Video in Firefox.",
+  "icons": {
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png"
+  },
+  "manifest_version": 3,
+  "name": "YT Keys for Streaming",
+  "version": "0.3.2",
+  "web_accessible_resources": [
+    {
+      "matches": [
+        "*://*.netflix.com/*"
+      ],
+      "resources": [
+        "src/netflix-bridge.js"
+      ]
+    }
+  ]
+}

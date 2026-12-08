@@ -1,0 +1,46 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>YT Keys fixture - Prime-like page</title>
+</head>
+<body>
+  <div class="webPlayerContainer">
+    <video id="v" style="width:960px;height:540px;background:#000" preload="auto" playsinline></video>
+  </div>
+  <script>
+    // Prime manipulates the <video> element directly, and Firefox
+    // content scripts see the element through Xray vision - page-defined
+    // property shadowing is invisible to them. So this fixture uses a
+    // REAL video: a few seconds of canvas captured with MediaRecorder,
+    // generated in-page at load. Tests assert relative to its duration.
+    (function () {
+      var video = document.getElementById("v");
+      var canvas = document.createElement("canvas");
+      canvas.width = 320; canvas.height = 180;
+      var ctx = canvas.getContext("2d");
+      var stream = canvas.captureStream(30);
+      var rec = new MediaRecorder(stream, { mimeType: "video/webm" });
+      var chunks = [];
+      var hue = 0;
+      var timer = setInterval(function () {
+        hue = (hue + 20) % 360;
+        ctx.fillStyle = "hsl(" + hue + ", 70%, 45%)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }, 100);
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+      rec.onstop = function () {
+        clearInterval(timer);
+        var blob = new Blob(chunks, { type: "video/webm" });
+        video.src = URL.createObjectURL(blob);
+        video.addEventListener("canplay", function () {
+          window.__dur = video.duration;
+          window.__fixtureReady = true;
+        });
+      };
+      rec.start(250);
+      setTimeout(function () { try { rec.stop(); } catch (e) {} }, 2600);
+    })();
+  </script>
+</body>
+</html>

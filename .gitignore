@@ -1,0 +1,6 @@
+dist/
+*.xpi
+*.zip
+.DS_Store
+node_modules/
+tests/integration/build/
